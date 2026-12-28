@@ -4,10 +4,11 @@ import { z } from "zod";
 import { internal } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import type { ActionCtx } from "../../convex/_generated/server";
-import { BREAKOUT_MULTIPLE, shortlist, usualPlays } from "../lib/breakouts";
+import { shortlist } from "../lib/breakouts";
+import { measureBreakouts, settle } from "../lib/measure";
 import { recall, remember } from "../lib/memory";
 import { readProductPage } from "../lib/product-page";
-import { recentPosts, searchTikTok, transcriptOf } from "../lib/tiktok";
+import { searchTikTok, transcriptOf } from "../lib/tiktok";
 import { analyst, scout } from "./agents";
 
 const TO_MEASURE = 12;
@@ -38,15 +39,6 @@ const video = z.object({
 const breakout = video
   .omit({ secUid: true })
   .extend({ usualPlays: z.number(), multiple: z.number(), transcript: z.string().nullable() });
-
-/** The results that worked. Fails only when none did. */
-async function settle<T>(what: string, work: Promise<T>[]) {
-  const results = await Promise.allSettled(work);
-  const failures = results.filter((result) => result.status === "rejected");
-  for (const { reason } of failures) console.error(`${what} failed`, reason);
-  if (work.length && failures.length === work.length) throw failures[0].reason;
-  return results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
-}
 
 const formats = z.object({
   formats: z.array(
@@ -109,19 +101,8 @@ export function findFormats(ctx: ActionCtx) {
     inputSchema: search.outputSchema,
     outputSchema: z.object({ theoryId, brief: z.string(), breakouts: z.array(breakout) }),
     execute: async ({ inputData: { theoryId, brief, candidates } }) => {
-      const measured = await settle(
-        "Reading a creator's posts",
-        candidates.map(async ({ secUid, ...video }) => {
-          const usual = usualPlays({ secUid, ...video }, await recentPosts(secUid));
-          if (!usual) return null;
-          return { ...video, usualPlays: usual, multiple: video.plays / usual, transcript: null };
-        }),
-      );
-      const breakouts = measured
-        .filter((video) => video !== null)
-        .filter(({ multiple }) => multiple >= BREAKOUT_MULTIPLE)
-        .sort((a, b) => b.multiple - a.multiple)
-        .slice(0, TO_KEEP);
+      const measured = await measureBreakouts(candidates, TO_KEEP);
+      const breakouts = measured.map((video) => ({ ...video, transcript: null }));
       if (!breakouts.length) {
         throw new ConvexError("No breakout videos turned up. Try a broader niche.");
       }

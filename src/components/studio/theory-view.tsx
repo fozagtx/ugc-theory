@@ -6,20 +6,18 @@ import { Check, Download } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type FormEvent, useId, useState } from "react";
-import { MultipleBars } from "@/components/landing/multiple-bars";
-import { TikTokPlayer } from "@/components/tiktok-player";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageTitle, Panel, Problem } from "@/components/ui/panel";
-import { count, times } from "@/lib/format";
+import { times } from "@/lib/format";
 import { useVisitorId } from "@/lib/visitor";
 import { api } from "../../../convex/_generated/api";
 import { AppPage } from "./app-page";
+import { BreakoutCard } from "./breakout-card";
 import { useRun } from "./use-run";
 
 type Theory = NonNullable<FunctionReturnType<typeof api.theories.view>>;
-type Breakout = Theory["breakouts"][number];
 type Format = Theory["formats"][number];
 type Script = Theory["scripts"][number];
 type Video = Theory["videos"][number];
@@ -117,21 +115,6 @@ function Progress({ theory }: { theory: Theory }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-function BreakoutCard({ breakout }: { breakout: Breakout }) {
-  return (
-    <article className="flex h-full flex-col gap-4 rounded-[28px] border border-border bg-card p-4">
-      <TikTokPlayer postId={breakout.postId} title={`TikTok by @${breakout.username}`} />
-      <MultipleBars usual={breakout.usualPlays} plays={breakout.plays} />
-      <p className="text-[15px] text-muted">
-        <a href={breakout.url} target="_blank" rel="noreferrer" className="font-medium text-ink underline underline-offset-4">
-          @{breakout.username}
-        </a>
-        , {count(breakout.followers)} followers
-      </p>
-    </article>
   );
 }
 

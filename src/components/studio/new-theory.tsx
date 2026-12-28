@@ -2,7 +2,7 @@
 
 import { useMutation } from "convex/react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type Dispatch, type FormEvent, type Ref, type SetStateAction, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,11 +12,16 @@ import { useVisitorId } from "@/lib/visitor";
 import { api } from "../../../convex/_generated/api";
 import { useRun } from "./use-run";
 
-export function NewTheory() {
+type Props = {
+  brief: string;
+  setBrief: Dispatch<SetStateAction<string>>;
+  briefRef: Ref<HTMLTextAreaElement>;
+};
+
+export function NewTheory({ brief, setBrief, briefRef }: Props) {
   const router = useRouter();
   const visitorId = useVisitorId();
   const { busy, problem, setProblem, run } = useRun(useMutation(api.theories.create));
-  const [brief, setBrief] = useState("");
   const [productUrl, setProductUrl] = useState("");
 
   async function onSubmit(event: FormEvent) {
@@ -34,6 +39,7 @@ export function NewTheory() {
           <Label htmlFor="brief">Your product or niche</Label>
           <textarea
             id="brief"
+            ref={briefRef}
             rows={3}
             required
             minLength={3}

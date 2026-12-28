@@ -47,6 +47,8 @@ A real result, from a search for protein coffee on December 28, 2026:
 
 "Usual" means the creator's recent posts, so it can differ from what they got when the video went out.
 
+The studio also lists real breakouts for six niches, measured the same way and refreshed every Monday. Change them in `convex/niches.ts`.
+
 ## Built with
 
 - **[treg](https://treg.to)** for TikTok search, creators' posts, transcripts and video generation, through one token.

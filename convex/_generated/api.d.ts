@@ -9,8 +9,10 @@
  */
 
 import type * as agents from "../agents.js";
+import type * as crons from "../crons.js";
 import type * as http from "../http.js";
 import type * as limits from "../limits.js";
+import type * as niches from "../niches.js";
 import type * as theories from "../theories.js";
 import type * as videos from "../videos.js";
 
@@ -22,8 +24,10 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   agents: typeof agents;
+  crons: typeof crons;
   http: typeof http;
   limits: typeof limits;
+  niches: typeof niches;
   theories: typeof theories;
   videos: typeof videos;
 }>;

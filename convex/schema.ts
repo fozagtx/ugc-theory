@@ -11,7 +11,8 @@ export const theoryStatus = v.union(
   v.literal("failed"),
 );
 
-export const breakoutFields = {
+/** A video and how far it beat its creator's usual views. */
+export const measuredFields = {
   postId: v.string(),
   url: v.string(),
   username: v.string(),
@@ -25,6 +26,10 @@ export const breakoutFields = {
   multiple: v.number(),
   seconds: v.number(),
   postedAt: v.string(),
+};
+
+export const breakoutFields = {
+  ...measuredFields,
   transcript: v.union(v.string(), v.null()),
 };
 
@@ -82,6 +87,10 @@ export default defineSchema({
   })
     .index("by_theory", ["theoryId"])
     .index("by_script", ["scriptId"]),
+
+  nicheBreakouts: defineTable({ niche: v.string(), ...measuredFields }).index("by_niche", [
+    "niche",
+  ]),
 
   // One row per kind per UTC day. Caps what the whole app can spend.
   usage: defineTable({ day: v.string(), kind: v.string(), count: v.number() }).index(
