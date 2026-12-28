@@ -200,6 +200,7 @@ function ScriptCard({ script, videos }: { script: Script; videos: Video[] }) {
           </li>
         ))}
       </ol>
+      <p className="mt-5 font-medium">Before you film, fill in any [brackets] and check each claim is true of your product.</p>
       <h4 className="mt-5 font-medium">Caption</h4>
       <p className="text-muted">{script.caption}</p>
 

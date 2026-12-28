@@ -2,7 +2,7 @@
 
 # UGC Theory
 
-**Find the next breakout UGC format before your competitor does.**
+**Be the first to find the next breakout UGC format.**
 
 UGC Theory finds the TikTok formats that beat their creators' usual views, explains how they work, and rewrites them for your product.
 

@@ -24,7 +24,7 @@ export async function writeScript(
   ctx: ActionCtx,
   { formatId, visitorId, change }: { formatId: string; visitorId: string; change: string },
 ) {
-  const { theoryId, brief, productUrl, format, examples, ...ids } = await ctx.runMutation(
+  const { theoryId, brief, productUrl, format, ...ids } = await ctx.runMutation(
     internal.theories.startScript,
     { formatId, visitorId },
   );
@@ -39,7 +39,6 @@ export async function writeScript(
       change && `They asked for this change from the last version: ${change}`,
       page && `Product page:\n${page}`,
       `Format to reuse:\n${JSON.stringify(format, null, 2)}`,
-      `Videos that used it, for structure only:\n${JSON.stringify(examples, null, 2)}`,
     ]
       .filter(Boolean)
       .join("\n\n"),

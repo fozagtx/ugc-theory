@@ -48,11 +48,8 @@ export default function Home() {
         <section className="mx-auto w-full max-w-[1360px] px-4 pt-10 sm:px-6 sm:pt-14">
           <div className="flex flex-col items-center text-center">
             <h1 className="max-w-6xl text-[clamp(2.6rem,6.6vw,6.25rem)] leading-[0.95] tracking-[-0.035em]">
-              Find the next breakout UGC format before your competitor does.
+              Be the first to find the next breakout UGC format.
             </h1>
-            <p className="mt-8 max-w-2xl text-xl leading-normal text-balance text-muted sm:text-2xl">
-              UGC Theory finds the TikTok formats beating their creators’ usual views, and rewrites them for your product.
-            </p>
             <Link href="/studio" className={buttonVariants({ size: "lg", className: "mt-8" })}>
               Find formats
             </Link>

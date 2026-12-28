@@ -151,10 +151,6 @@ export const startScript = internalMutation({
     if (!format) throw new ConvexError("Format not found.");
     const theory = await ownTheory(ctx, format.theoryId, args.visitorId);
     await spend(ctx, "scripts");
-    const breakouts = await ctx.db
-      .query("breakouts")
-      .withIndex("by_theory", (q) => q.eq("theoryId", theory._id))
-      .collect();
     return {
       theoryId: theory._id,
       formatId: format._id,
@@ -167,9 +163,6 @@ export const startScript = internalMutation({
         why: format.why,
         beats: format.beats,
       },
-      examples: breakouts
-        .filter(({ postId }) => format.postIds.includes(postId))
-        .map(({ description, transcript, seconds }) => ({ description, transcript, seconds })),
     };
   },
 });
