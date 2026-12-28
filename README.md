@@ -43,6 +43,8 @@ Ask in a chat, in plain words. The answer comes back as videos you can watch, fo
    script"
 ```
 
+![Breakout videos in Browse, each with how far it beat its creator's usual views](docs/images/browse.webp)
+
 ## How a breakout is measured
 
 1. Search TikTok four ways and drop anything over a year old, over three minutes, or under 10,000 views.
