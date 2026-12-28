@@ -12,6 +12,8 @@ export type TikTok = {
   followers: number;
   seconds: number;
   postedAt: string;
+  /** A link that expires within hours. */
+  cover: string | null;
 };
 
 const PAID_CAP_USD = 0.005;
@@ -24,6 +26,7 @@ const crawl4aiRow = z
     url: z.url(),
     description: z.string().nullish(),
     created_at: z.string(),
+    cover: z.string().nullish(),
     duration_s: z.number().nullish(),
     author: z.object({
       username: z.string(),
@@ -44,6 +47,7 @@ const crawl4aiRow = z
       followers: row.author.followers ?? 0,
       seconds: Math.round(row.duration_s ?? 0),
       postedAt: row.created_at,
+      cover: row.cover ?? null,
     }),
   );
 
@@ -57,7 +61,12 @@ const tikhubPost = z.object({
     follower_count: z.number().nullish(),
   }),
   statistics: z.object({ play_count: z.number(), digg_count: z.number().nullish() }),
-  video: z.object({ duration: z.number().nullish() }).nullish(),
+  video: z
+    .object({
+      duration: z.number().nullish(),
+      cover: z.object({ url_list: z.array(z.string()) }).nullish(),
+    })
+    .nullish(),
 });
 
 const tikhubRow = z
@@ -74,6 +83,7 @@ const tikhubRow = z
       followers: post.author.follower_count ?? 0,
       seconds: Math.round((post.video?.duration ?? 0) / 1000),
       postedAt: new Date(post.create_time * 1000).toISOString(),
+      cover: post.video?.cover?.url_list.at(-1) ?? null,
     }),
   );
 

@@ -1,9 +1,11 @@
 import { v } from "convex/values";
 import { shortlist } from "../src/lib/breakouts";
+import { keepCovers } from "../src/lib/covers";
 import { measureBreakouts, settle } from "../src/lib/measure";
 import { searchTikTok } from "../src/lib/tiktok";
 import { internal } from "./_generated/api";
 import { internalAction, internalMutation, query } from "./_generated/server";
+import { withDetails } from "./posts";
 import { measuredFields } from "./schema";
 
 /** Shown in the studio before anyone searches. Refreshed weekly, see crons.ts. */
@@ -28,7 +30,13 @@ export const list = query({
           .query("nicheBreakouts")
           .withIndex("by_niche", (q) => q.eq("niche", name))
           .collect();
-        return { name, breakouts: breakouts.sort((a, b) => b.multiple - a.multiple) };
+        return {
+          name,
+          breakouts: await withDetails(
+            ctx,
+            breakouts.sort((a, b) => b.multiple - a.multiple),
+          ),
+        };
       }),
     );
     return niches.filter(({ breakouts }) => breakouts.length);
@@ -50,7 +58,11 @@ export const refresh = internalAction({
     const found = (await settle("TikTok search", searches.map(searchTikTok))).flat();
     const breakouts = await measureBreakouts(shortlist(found, TO_MEASURE), TO_KEEP);
     // Last week's videos are better than none.
-    if (breakouts.length) await ctx.runMutation(internal.niches.replace, { niche: name, breakouts });
+    if (!breakouts.length) return;
+    await ctx.runMutation(internal.niches.replace, {
+      niche: name,
+      breakouts: await keepCovers(ctx, breakouts),
+    });
   },
 });
 

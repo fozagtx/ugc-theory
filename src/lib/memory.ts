@@ -9,11 +9,21 @@ const client = () => (process.env.SUPERMEMORY_API_KEY ? new Supermemory() : null
 const QUICKLY = { timeoutInSeconds: 4, maxRetries: 0 };
 
 /** What is known about this visitor, as text for a prompt. Null when there is nothing. */
-export async function recall(visitorId: string) {
+export async function recall(visitorId: string, message: string) {
+  const supermemory = client();
+  if (!supermemory) return null;
   try {
-    const profile = await client()?.profileMarkdown(namespace(visitorId), {}, QUICKLY);
-    return profile?.trim()
-      ? `What you remember about this person from earlier. It may be outdated, and the request below wins:\n${profile}`
+    // The profile sums a person up, but takes minutes to form. Search finds new notes at once.
+    const [{ profile }, { results }] = await Promise.all([
+      supermemory.profile(namespace(visitorId), {}, QUICKLY),
+      supermemory.search(namespace(visitorId), { query: message, limit: 5 }, QUICKLY),
+    ]);
+    const notes = new Set([
+      ...[...profile.static, ...profile.dynamic].map(({ memory }) => memory),
+      ...results.flatMap((result) => ("chunk" in result && result.chunk ? [result.chunk] : [])),
+    ]);
+    return notes.size
+      ? `What you remember about this person from earlier chats. It may be outdated, and what they say now wins:\n${[...notes].join("\n")}`
       : null;
   } catch (error) {
     console.error("Recalling memories failed", error);

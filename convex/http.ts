@@ -6,7 +6,7 @@ import { httpAction } from "./_generated/server";
 const http = httpRouter();
 
 // Next.js exports /studio as studio.html, and the static host only matches exact file names.
-for (const path of ["/studio", "/theory"]) {
+for (const path of ["/studio", "/browse"]) {
   http.route({
     path,
     method: "GET",

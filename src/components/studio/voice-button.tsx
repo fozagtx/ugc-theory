@@ -67,7 +67,7 @@ export function VoiceButton({ disabled, onTranscript, onError }: Props) {
       if (!mountedRef.current) return;
       if (event.timeStamp - startedAt < MIN_RECORDING_MS) {
         setState("idle");
-        onError("That was too short. Say what you sell, then stop.");
+        onError("That was too short. Say your whole message, then stop.");
         return;
       }
       void transcribe(new Blob(chunks, { type: recorder.mimeType }));
@@ -93,7 +93,7 @@ export function VoiceButton({ disabled, onTranscript, onError }: Props) {
   }
 
   const label = {
-    idle: "Record it",
+    idle: "Speak",
     starting: "Starting…",
     recording: "Stop recording",
     transcribing: "Writing…",
@@ -102,7 +102,7 @@ export function VoiceButton({ disabled, onTranscript, onError }: Props) {
   return (
     <Button
       variant={state === "recording" ? "highlight" : "neutral"}
-      size="lg"
+      size="default"
       onClick={state === "recording" ? () => recorderRef.current?.stop() : start}
       disabled={state === "starting" || state === "transcribing" || (disabled && state === "idle")}
     >

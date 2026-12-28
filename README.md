@@ -28,14 +28,19 @@ A real result, from a search for protein coffee on December 28, 2026:
 | [This video](https://www.tiktok.com/@tradwifelyss/video/7669040479341710606) | 812,200 |
 | Difference | **1,008x** |
 
-```text
-  YOUR PRODUCT        BREAKOUTS            FORMATS             YOURS
+Ask in a chat, in plain words. The answer comes back as videos you can watch, formats and scripts, and you keep going from there.
 
-  typed, spoken  -->  four TikTok    -->   hook, steps,  -->   a script, and
-  or a link           searches, each       and why it          an 8-second
-                      video measured       probably            video you can
-                      against its          worked              play and keep
-                      creator
+```text
+  YOU ASK                THE DIRECTOR AGENT          YOU GET
+
+  "Find breakouts   -->  asks Scout for searches,    videos in the reply,
+   for skincare"         measures what TikTok finds  and a gallery to
+                                                     scroll through
+  "What formats     -->  asks Analyst, who reads     hooks and steps you
+   do these use?"        what the videos say         can reuse
+
+  "Write me a       -->  asks Writer                 a script, and an
+   script"                                           8-second AI video
 ```
 
 ## How a breakout is measured
@@ -43,16 +48,16 @@ A real result, from a search for protein coffee on December 28, 2026:
 1. Search TikTok four ways and drop anything over a year old, over three minutes, or under 10,000 views.
 2. Keep one video per creator, ranked by views against followers.
 3. Read each creator's recent posts and take the median views. Posts under two days old don't count.
-4. Keep up to six videos with at least 5 times that median.
+4. Keep up to nine videos with at least 5 times that median.
 
 "Usual" means the creator's recent posts, so it can differ from what they got when the video went out.
 
-The studio also lists real breakouts for six niches, measured the same way and refreshed every Monday. Change them in `convex/niches.ts`.
+Searches are kept in Convex for a day and shared, so asking for the same niche again is instant and free. "Check again" searches afresh. Browse shows real breakouts for six niches, measured the same way and refreshed every Monday. Change them in `convex/niches.ts`.
 
 ## Built with
 
 - **[treg](https://treg.to)** for TikTok search, creators' posts, transcripts and video generation, through one token.
-- **[Mastra](https://mastra.ai)** for the agents: Scout picks the searches, Analyst finds the formats, Writer writes the scripts. A workflow runs the search from start to finish.
+- **[Mastra](https://mastra.ai)** for the agents. A Director reads each message and calls on three others: Scout picks the searches, Analyst finds the formats, Writer writes the scripts.
 - **[OpenServ](https://openserv.ai)** for the model behind every agent: GPT-5.4 Mini with SERV Reasoning.
 - **[Convex](https://convex.dev)** for everything on the server: the database, live progress, the agents, video jobs, saved videos and hosting the site itself.
 - **[Supermemory](https://supermemory.ai)** so the agents remember each person's product, chosen formats, past scripts and preferences.
@@ -93,7 +98,7 @@ This builds the pages, deploys the backend and uploads the site to Convex. Produ
 
 A search costs about $0.02 in treg credit, plus model usage. An 8-second video costs about $0.39.
 
-There are no accounts yet. Each browser keeps a private random ID that owns its theories, and daily limits cover the whole app: 40 searches, 80 scripts, 60 recordings and 5 videos. Change them in `convex/limits.ts`.
+There are no accounts yet. Each browser keeps a private random ID that owns its chats, and daily limits cover the whole app: 200 messages, 40 searches, 80 scripts, 60 recordings and 5 videos. Change them in `convex/limits.ts`.
 
 ## Using it fairly
 

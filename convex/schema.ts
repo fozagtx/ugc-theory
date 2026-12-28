@@ -1,16 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
-export const theoryStatus = v.union(
-  v.literal("planning"),
-  v.literal("searching"),
-  v.literal("measuring"),
-  v.literal("listening"),
-  v.literal("explaining"),
-  v.literal("done"),
-  v.literal("failed"),
-);
-
 /** A video and how far it beat its creator's usual views. */
 export const measuredFields = {
   postId: v.string(),
@@ -26,11 +16,6 @@ export const measuredFields = {
   multiple: v.number(),
   seconds: v.number(),
   postedAt: v.string(),
-};
-
-export const breakoutFields = {
-  ...measuredFields,
-  transcript: v.union(v.string(), v.null()),
 };
 
 export const formatFields = {
@@ -51,32 +36,52 @@ export const scriptFields = {
 };
 
 export default defineSchema({
-  theories: defineTable({
-    visitorId: v.string(),
-    brief: v.string(),
-    productUrl: v.union(v.string(), v.null()),
-    status: theoryStatus,
-    problem: v.optional(v.string()),
-    searches: v.optional(v.array(v.string())),
-    videosSeen: v.optional(v.number()),
-  }).index("by_visitor", ["visitorId"]),
-
-  breakouts: defineTable({ theoryId: v.id("theories"), ...breakoutFields }).index("by_theory", [
-    "theoryId",
+  chats: defineTable({ visitorId: v.string(), title: v.string() }).index("by_visitor", [
+    "visitorId",
   ]),
 
-  formats: defineTable({ theoryId: v.id("theories"), ...formatFields }).index("by_theory", [
-    "theoryId",
-  ]),
+  messages: defineTable({
+    chatId: v.id("chats"),
+    role: v.union(v.literal("user"), v.literal("agent")),
+    text: v.string(),
+    /** Agent replies only. */
+    status: v.optional(v.union(v.literal("working"), v.literal("done"), v.literal("failed"))),
+    steps: v.optional(v.array(v.string())),
+    finishedAt: v.optional(v.number()),
+    /** The search whose breakouts this reply shows. */
+    searchId: v.optional(v.id("searches")),
+  }).index("by_chat", ["chatId"]),
+
+  // Shared by all visitors, so asking for the same niche twice costs nothing.
+  searches: defineTable({
+    niche: v.string(),
+    queries: v.array(v.string()),
+    videosSeen: v.number(),
+    breakouts: v.array(v.object(measuredFields)),
+  }).index("by_niche", ["niche"]),
+
+  // What stays true of a video, kept once for every search it turns up in.
+  posts: defineTable({
+    postId: v.string(),
+    coverId: v.optional(v.id("_storage")),
+    /** Null when the video has no captions. */
+    transcript: v.optional(v.union(v.string(), v.null())),
+  }).index("by_post", ["postId"]),
+
+  formats: defineTable({
+    chatId: v.id("chats"),
+    messageId: v.id("messages"),
+    ...formatFields,
+  }).index("by_chat", ["chatId"]),
 
   scripts: defineTable({
-    theoryId: v.id("theories"),
-    formatId: v.id("formats"),
+    chatId: v.id("chats"),
+    messageId: v.id("messages"),
     ...scriptFields,
-  }).index("by_theory", ["theoryId"]),
+  }).index("by_chat", ["chatId"]),
 
   videos: defineTable({
-    theoryId: v.id("theories"),
+    chatId: v.id("chats"),
     scriptId: v.id("scripts"),
     prompt: v.string(),
     status: v.union(v.literal("making"), v.literal("ready"), v.literal("failed")),
@@ -85,7 +90,7 @@ export default defineSchema({
     storageId: v.optional(v.id("_storage")),
     costUsd: v.optional(v.number()),
   })
-    .index("by_theory", ["theoryId"])
+    .index("by_chat", ["chatId"])
     .index("by_script", ["scriptId"]),
 
   nicheBreakouts: defineTable({ niche: v.string(), ...measuredFields }).index("by_niche", [

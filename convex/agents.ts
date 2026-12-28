@@ -1,61 +1,56 @@
 "use node";
 
-import { Mastra } from "@mastra/core";
-import { InMemoryStore } from "@mastra/core/storage";
 import { AssemblyAI } from "assemblyai";
 import { ConvexError, v } from "convex/values";
-import { analyst, scout, writer } from "../src/mastra/agents";
-import { findFormats as findFormatsWorkflow } from "../src/mastra/find-formats";
-import { writeScript as write } from "../src/mastra/write-script";
+import { recall } from "../src/lib/memory";
+import { createDirector, describeState, reasonOf } from "../src/mastra/director";
 import { internal } from "./_generated/api";
 import { action, internalAction } from "./_generated/server";
 
 // Convex accepts 5 MiB of arguments for a Node.js action.
 const MAX_AUDIO_BYTES = 4_000_000;
 
-/** The sentence meant for the visitor, if the error carries one. */
-function reasonOf(error: unknown) {
-  const data = (error as { data?: unknown } | null)?.data;
-  return typeof data === "string" ? data : null;
+/** The model sometimes says the same line twice in one answer. */
+function withoutRepeats(text: string) {
+  const said = new Set<string>();
+  return text
+    .split("\n")
+    .filter((line) => !line.trim() || (!said.has(line.trim()) && said.add(line.trim())))
+    .join("\n")
+    .trim();
 }
 
-export const findFormats = internalAction({
-  args: {
-    theoryId: v.id("theories"),
-    visitorId: v.string(),
-    brief: v.string(),
-    productUrl: v.union(v.string(), v.null()),
-  },
-  handler: async (ctx, inputData) => {
-    const mastra = new Mastra({
-      agents: { scout, analyst, writer },
-      workflows: { findFormats: findFormatsWorkflow(ctx) },
-      // A run finishes within this action, and its results are saved in Convex.
-      storage: new InMemoryStore(),
-    });
-    const run = await mastra.getWorkflow("findFormats").createRun();
-    const result = await run.start({ inputData });
-    if (result.status === "success") return;
-
-    const error = result.status === "failed" ? result.error : new Error(result.status);
-    console.error("Finding formats failed", error);
-    await ctx.runMutation(internal.theories.update, {
-      id: inputData.theoryId,
-      status: "failed",
-      problem: reasonOf(error) ?? "Something went wrong on our side. Try again.",
-    });
-  },
-});
-
-export const writeScript = action({
-  args: { formatId: v.string(), visitorId: v.string(), change: v.string() },
-  handler: async (ctx, args) => {
-    if (args.change.length > 300) throw new ConvexError("Keep the change under 300 characters.");
+/** Answers one chat message. Steps and cards appear on the page as they are saved. */
+export const reply = internalAction({
+  args: { chatId: v.id("chats"), messageId: v.id("messages") },
+  handler: async (ctx, { chatId, messageId }) => {
     try {
-      await write(ctx, args);
+      const known = await ctx.runQuery(internal.chats.context, { chatId });
+      const memories = await recall(known.visitorId, known.history.at(-1)?.text ?? "");
+      const director = createDirector({ ctx, chatId, messageId, known });
+      const { text } = await director.generate(
+        known.history.map(({ role, text }) => ({
+          role: role === "user" ? ("user" as const) : ("assistant" as const),
+          content: text,
+        })),
+        {
+          maxSteps: 8,
+          context: [
+            { role: "system", content: `This chat so far:\n${describeState(known)}` },
+            ...(memories ? [{ role: "system" as const, content: memories }] : []),
+          ],
+        },
+      );
+      const answer = withoutRepeats(text);
+      if (!answer) throw new Error("The director returned no text");
+      await ctx.runMutation(internal.chats.finish, { messageId, status: "done", text: answer });
     } catch (error) {
-      console.error("Writing a script failed", error);
-      throw new ConvexError(reasonOf(error) ?? "The script could not be written. Try again.");
+      console.error("Replying failed", error);
+      await ctx.runMutation(internal.chats.finish, {
+        messageId,
+        status: "failed",
+        text: reasonOf(error) ?? "Something went wrong on our side. Try again.",
+      });
     }
   },
 });
@@ -66,7 +61,7 @@ export const transcribe = action({
     if (audio.byteLength > MAX_AUDIO_BYTES) throw new ConvexError("The recording is too long.");
     const apiKey = process.env.ASSEMBLYAI_API_KEY;
     if (!apiKey) throw new ConvexError("Voice input is not set up yet.");
-    await ctx.runMutation(internal.theories.startRecording, { visitorId });
+    await ctx.runMutation(internal.chats.payForRecording, { visitorId });
 
     try {
       const transcript = await new AssemblyAI({ apiKey }).transcripts.transcribe(

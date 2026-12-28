@@ -3,10 +3,10 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction, internalMutation, mutation } from "./_generated/server";
 import { spend } from "./limits";
-import { ownTheory } from "./theories";
+import { ownChat } from "./chats";
 
 // Kling 4.5 with sound, at $0.049 a second. The page states the length and price in
-// src/components/studio/theory-view.tsx, so change them together.
+// src/components/studio/script-card.tsx, so change them together.
 const MODEL = "replicate.video-gen.kling-4-5-preview";
 const PREVIEW_SECONDS = 8;
 const MAX_COST_USD = 0.45;
@@ -24,7 +24,7 @@ export const create = mutation({
     const scriptId = ctx.db.normalizeId("scripts", args.scriptId);
     const script = scriptId && (await ctx.db.get(scriptId));
     if (!script) throw new ConvexError("Script not found.");
-    await ownTheory(ctx, script.theoryId, args.visitorId);
+    await ownChat(ctx, script.chatId, args.visitorId);
 
     const latest = await ctx.db
       .query("videos")
@@ -35,7 +35,7 @@ export const create = mutation({
 
     await spend(ctx, "videos");
     const id = await ctx.db.insert("videos", {
-      theoryId: script.theoryId,
+      chatId: script.chatId,
       scriptId: script._id,
       prompt: script.videoPrompt,
       status: "making",

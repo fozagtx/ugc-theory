@@ -2,7 +2,7 @@ import { ConvexError } from "convex/values";
 import type { MutationCtx } from "./_generated/server";
 
 /** Runs a day for the whole app, across all visitors. They bound the bill. */
-const DAILY_LIMITS = { searches: 40, scripts: 80, videos: 5, recordings: 60 };
+const DAILY_LIMITS = { messages: 200, searches: 40, scripts: 80, videos: 5, recordings: 60 };
 
 export async function spend(ctx: MutationCtx, kind: keyof typeof DAILY_LIMITS) {
   const day = new Date().toISOString().slice(0, 10);
