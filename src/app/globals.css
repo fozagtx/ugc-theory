@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* The look comes from Loaf (github.com/fozagtx/Loaf, MIT). */
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-funnel);
+  /* Two weights only: 500 for emphasis, 600 for display. */
+  --font-weight-bold: 500;
+  --font-weight-heading: 600;
+  --radius-base: 16px;
+  --color-red: #b3261e;
+  --color-ink: #111110;
+  --color-muted: #5e5b54;
+  --color-main: #ffc81e;
+  --color-main-foreground: #111110;
+  --color-tile: #f4f3ef;
+  --color-card: #ffffff;
+  --color-secondary-background: #ffffff;
+  --color-foreground: #111110;
+  --color-border: #e8e6e0;
+  /* 3:1 on white, so fields are visible to everyone. */
+  --color-outline: #8f8b81;
+}
+
+@layer base {
+  body {
+    color: var(--color-ink);
+    background: #ffffff radial-gradient(circle at 1px 1px, rgb(17 17 16 / 0.13) 0.9px, transparent 1.15px);
+    background-size: 24px 24px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-funnel);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  button,
+  a,
+  input,
+  textarea,
+  label {
+    touch-action: manipulation;
+  }
+  ::selection {
+    background: #ffc81e;
+    color: #111110;
+  }
+}
