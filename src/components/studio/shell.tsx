@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "convex/react";
-import { Bookmark, Menu, SquarePen, TrendingUp, X } from "lucide-react";
+import { Bookmark, Menu, SquarePen, TrendingUp, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense, useState } from "react";
@@ -11,10 +11,14 @@ import { cn } from "@/lib/utils";
 import { useVisitorId } from "@/lib/visitor";
 import { api } from "../../../convex/_generated/api";
 import { GalleryProvider } from "./gallery";
+import { UsernameDialog } from "./username-dialog";
 
 /** Sidebar, the page, and the video gallery when it is open. Only the page scrolls. */
 export function Shell({ children }: { children: ReactNode }) {
+  const visitorId = useVisitorId();
+  const me = useQuery(api.visitors.me, visitorId ? { visitorId } : "skip");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   return (
     <div className="flex h-dvh flex-col md:flex-row">
       <div className="flex items-center justify-between border-b border-border bg-card px-4 py-1.5 md:hidden">
@@ -37,19 +41,25 @@ export function Shell({ children }: { children: ReactNode }) {
           <Wordmark />
         </div>
         <Suspense fallback={null}>
-          <Sidebar />
+          <Sidebar username={me?.username} onRename={() => setRenaming(true)} />
         </Suspense>
       </div>
       <GalleryProvider>
         <div className={cn("min-h-0 min-w-0 flex-1", menuOpen && "max-md:hidden")}>{children}</div>
       </GalleryProvider>
+      {/* Outside the sidebar, which is hidden on phones and would hide the dialog with it. */}
+      {(me === null || renaming) && (
+        <UsernameDialog current={me?.username ?? null} onDone={() => setRenaming(false)} />
+      )}
     </div>
   );
 }
 
 const ITEM = "flex min-h-11 items-center gap-3 rounded-base px-3 hover:bg-tile aria-[current=page]:bg-main";
 
-function Sidebar() {
+type SidebarProps = { username: string | undefined; onRename: () => void };
+
+function Sidebar({ username, onRename }: SidebarProps) {
   const pathname = usePathname();
   const chatId = useSearchParams().get("chat");
   const visitorId = useVisitorId();
@@ -80,6 +90,12 @@ function Sidebar() {
             ))}
           </ul>
         </>
+      )}
+      {username && (
+        <button type="button" onClick={onRename} className={cn(ITEM, "mt-auto w-full shrink-0 cursor-pointer text-left")}>
+          <UserRound className="size-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">@{username}</span>
+        </button>
       )}
     </nav>
   );

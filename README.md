@@ -100,7 +100,7 @@ This builds the pages, deploys the backend and uploads the site to Convex. Produ
 
 A search costs about $0.02 in treg credit, plus model usage.
 
-There are no accounts yet. Each browser keeps a private random ID that owns its chats, and daily limits cover the whole app: 200 messages, 40 searches, 80 scripts and 60 recordings. Change them in `convex/limits.ts`.
+There are no accounts yet. Each browser keeps a private random ID that owns its chats and library, and the visitor claims a username to go with it. Because anyone can visit, daily limits cover the whole app: 200 messages, 40 searches, 80 scripts and 60 recordings. Change them in `convex/limits.ts`.
 
 ## Using it fairly
 

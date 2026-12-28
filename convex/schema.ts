@@ -61,6 +61,15 @@ export default defineSchema({
     visitorId: v.optional(v.string()),
   }).index("by_visitor_and_niche", ["visitorId", "niche"]),
 
+  visitors: defineTable({
+    visitorId: v.string(),
+    username: v.string(),
+    /** The username in lowercase, so "Sam" and "sam" can't both be claimed. */
+    key: v.string(),
+  })
+    .index("by_visitor", ["visitorId"])
+    .index("by_key", ["key"]),
+
   // Each visitor's library.
   saves: defineTable({
     visitorId: v.string(),
