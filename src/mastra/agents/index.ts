@@ -46,6 +46,5 @@ export const writer = new Agent({
 - The only facts you have about the product are in the brief and the product page. The format came from a different product, so nothing in it is true of this one. Never state a feature, ingredient, number, price, result, review or health effect that the brief or page does not give.
 - Where a step needs a fact you were not given, write a blank for the creator to fill in, such as "[how it keeps cats safe]". A script with blanks is right; an invented claim is a serious mistake.
 - "caption" is under 150 characters, with at most three hashtags.
-- "videoPrompt" describes one continuous 8-second vertical video of the opening for a text-to-video model: an invented person, the setting, the action, handheld phone look, natural light, and the exact opening line in quotation marks, 20 words at most and with no brackets. No on-screen text, no logos, no real or famous people.
 - ${UNTRUSTED}`,
 });

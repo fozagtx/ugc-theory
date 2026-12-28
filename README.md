@@ -39,8 +39,8 @@ Ask in a chat, in plain words. The answer comes back as videos you can watch, fo
   "What formats     -->  asks Analyst, who reads     hooks and steps you
    do these use?"        what the videos say         can reuse
 
-  "Write me a       -->  asks Writer                 a script, and an
-   script"                                           8-second AI video
+  "Write me a       -->  asks Writer                 a script to film
+   script"
 ```
 
 ## How a breakout is measured
@@ -58,10 +58,10 @@ Save one video with its bookmark, or a whole search with "Save all". The Library
 
 ## Built with
 
-- **[treg](https://treg.to)** for TikTok search, creators' posts, transcripts and video generation, through one token.
+- **[treg](https://treg.to)** for TikTok search, creators' posts and transcripts, through one token.
 - **[Mastra](https://mastra.ai)** for the agents. A Director reads each message and calls on three others: Scout picks the searches, Analyst finds the formats, Writer writes the scripts.
 - **[OpenServ](https://openserv.ai)** for the model behind every agent: GPT-5.4 Mini with SERV Reasoning.
-- **[Convex](https://convex.dev)** for everything on the server: the database, live progress, the agents, video jobs, saved videos and hosting the site itself.
+- **[Convex](https://convex.dev)** for everything on the server: the database, live progress, the agents, saved searches and hosting the site itself.
 - **[Supermemory](https://supermemory.ai)** so the agents remember each person's product, chosen formats, past scripts and preferences.
 - **[Firecrawl](https://firecrawl.dev)** to read product pages.
 - **[AssemblyAI](https://assemblyai.com)** for voice input.
@@ -82,7 +82,7 @@ On a fresh clone, `npm run dev` creates a Convex deployment and writes its URL t
 
 | Name | Needed for |
 | --- | --- |
-| `TREG_TOKEN` | TikTok data and videos |
+| `TREG_TOKEN` | TikTok data |
 | `SERV_API_KEY` | The agents, through OpenServ |
 | `SUPERMEMORY_API_KEY` | Memory. Without it the agents work, but forget |
 | `ASSEMBLYAI_API_KEY` | Voice input |
@@ -98,10 +98,10 @@ This builds the pages, deploys the backend and uploads the site to Convex. Produ
 
 ## Costs and limits
 
-A search costs about $0.02 in treg credit, plus model usage. An 8-second video costs about $0.39.
+A search costs about $0.02 in treg credit, plus model usage.
 
-There are no accounts yet. Each browser keeps a private random ID that owns its chats, and daily limits cover the whole app: 200 messages, 40 searches, 80 scripts, 60 recordings and 5 videos. Change them in `convex/limits.ts`.
+There are no accounts yet. Each browser keeps a private random ID that owns its chats, and daily limits cover the whole app: 200 messages, 40 searches, 80 scripts and 60 recordings. Change them in `convex/limits.ts`.
 
 ## Using it fairly
 
-Reuse the format, never someone's footage, face, voice or words. Scripts leave [brackets] where a true detail of your own belongs. Label AI-made videos when you post them.
+Reuse the format, never someone's footage, face, voice or words. Scripts leave [brackets] where a true detail of your own belongs.

@@ -316,5 +316,4 @@ const scriptSchema = z.object({
     }),
   ),
   caption: z.string(),
-  videoPrompt: z.string(),
 });

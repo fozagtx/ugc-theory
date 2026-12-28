@@ -25,7 +25,7 @@ const STEPS = [
   },
   {
     name: "Make your version",
-    body: "Get a script built on the format, and an 8-second video of the opening you can play and download.",
+    body: "Get a script built on the format, ready to film on your phone.",
   },
 ];
 

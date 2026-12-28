@@ -32,7 +32,6 @@ export const scriptFields = {
   hook: v.string(),
   shots: v.array(v.object({ seconds: v.number(), show: v.string(), say: v.string() })),
   caption: v.string(),
-  videoPrompt: v.string(),
 };
 
 export default defineSchema({
@@ -89,19 +88,6 @@ export default defineSchema({
     messageId: v.id("messages"),
     ...scriptFields,
   }).index("by_chat", ["chatId"]),
-
-  videos: defineTable({
-    chatId: v.id("chats"),
-    scriptId: v.id("scripts"),
-    prompt: v.string(),
-    status: v.union(v.literal("making"), v.literal("ready"), v.literal("failed")),
-    problem: v.optional(v.string()),
-    jobId: v.optional(v.string()),
-    storageId: v.optional(v.id("_storage")),
-    costUsd: v.optional(v.number()),
-  })
-    .index("by_chat", ["chatId"])
-    .index("by_script", ["scriptId"]),
 
   nicheBreakouts: defineTable({ niche: v.string(), ...measuredFields }).index("by_niche", [
     "niche",

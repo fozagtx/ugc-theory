@@ -46,21 +46,11 @@ export const view = query({
     const chat = chatId && (await ctx.db.get(chatId));
     if (!chat || chat.visitorId !== args.visitorId) return null;
 
-    const [messages, formats, scripts, videos] = await Promise.all([
+    const [messages, formats, scripts] = await Promise.all([
       ctx.db.query("messages").withIndex("by_chat", (q) => q.eq("chatId", chatId)).collect(),
       ctx.db.query("formats").withIndex("by_chat", (q) => q.eq("chatId", chatId)).collect(),
       ctx.db.query("scripts").withIndex("by_chat", (q) => q.eq("chatId", chatId)).collect(),
-      ctx.db.query("videos").withIndex("by_chat", (q) => q.eq("chatId", chatId)).collect(),
     ]);
-    const clips = await Promise.all(
-      videos.map(async ({ _id, scriptId, status, problem, storageId }) => ({
-        _id,
-        scriptId,
-        status,
-        problem,
-        url: storageId ? await ctx.storage.getUrl(storageId) : null,
-      })),
-    );
     return Promise.all(
       messages.map(async (message) => {
         const search = message.searchId && (await ctx.db.get(message.searchId));
@@ -84,12 +74,7 @@ export const view = query({
                 example: (await withDetails(ctx, [{ postId: format.postIds[0] }]))[0],
               })),
           ),
-          scripts: scripts
-            .filter(({ messageId }) => messageId === message._id)
-            .map((script) => ({
-              ...script,
-              clips: clips.filter(({ scriptId }) => scriptId === script._id),
-            })),
+          scripts: scripts.filter(({ messageId }) => messageId === message._id),
         };
       }),
     );

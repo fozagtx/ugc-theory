@@ -17,7 +17,6 @@ import type * as limits from "../limits.js";
 import type * as niches from "../niches.js";
 import type * as posts from "../posts.js";
 import type * as searches from "../searches.js";
-import type * as videos from "../videos.js";
 
 import type {
   ApiFromModules,
@@ -35,7 +34,6 @@ declare const fullApi: ApiFromModules<{
   niches: typeof niches;
   posts: typeof posts;
   searches: typeof searches;
-  videos: typeof videos;
 }>;
 
 /**
