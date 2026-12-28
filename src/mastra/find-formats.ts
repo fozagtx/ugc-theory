@@ -144,7 +144,9 @@ export function findFormats(ctx: ActionCtx) {
     inputSchema: listen.outputSchema,
     outputSchema: z.object({ theoryId }),
     execute: async ({ inputData: { theoryId, brief, breakouts } }) => {
-      const evidence = breakouts.map(({ postId, description, plays, usualPlays, seconds, transcript }) => ({
+      // Without a transcript the model can only guess what happens in a video.
+      const heard = breakouts.filter(({ transcript }) => transcript);
+      const evidence = (heard.length ? heard : breakouts).map(({ postId, description, plays, usualPlays, seconds, transcript }) => ({
         postId,
         description,
         plays,
@@ -157,7 +159,7 @@ export function findFormats(ctx: ActionCtx) {
         { structuredOutput: { schema: formats } },
       );
 
-      const known = new Set(breakouts.map(({ postId }) => postId));
+      const known = new Set(evidence.map(({ postId }) => postId));
       const backed = object.formats
         .map((format) => ({ ...format, postIds: format.postIds.filter((id) => known.has(id)) }))
         .filter(({ postIds }) => postIds.length)

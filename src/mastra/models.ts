@@ -1,5 +1,10 @@
-/** Does the thinking: explains formats and writes scripts. */
-export const MODEL = process.env.MODEL || "openai/gpt-6.2-sol";
+import type { OpenAICompatibleConfig } from "@mastra/core/llm";
 
-/** Small and fast: turns a brief into searches. */
-export const SMALL_MODEL = process.env.SMALL_MODEL || "openai/gpt-6-luna";
+/** Every agent runs on GPT-5.4 Mini through OpenServ's SERV Reasoning API. */
+export const MODEL: OpenAICompatibleConfig = {
+  providerId: "openserv",
+  modelId: "gpt-5.4-mini",
+  url: "https://inference-api.openserv.ai/v1",
+  apiKey: process.env.SERV_API_KEY,
+  api: "chat",
+};

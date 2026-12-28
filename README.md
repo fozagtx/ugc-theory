@@ -53,6 +53,7 @@ The studio also lists real breakouts for six niches, measured the same way and r
 
 - **[treg](https://treg.to)** for TikTok search, creators' posts, transcripts and video generation, through one token.
 - **[Mastra](https://mastra.ai)** for the agents: Scout picks the searches, Analyst finds the formats, Writer writes the scripts. A workflow runs the search from start to finish.
+- **[OpenServ](https://openserv.ai)** for the model behind every agent: GPT-5.4 Mini with SERV Reasoning.
 - **[Convex](https://convex.dev)** for everything on the server: the database, live progress, the agents, video jobs, saved videos and hosting the site itself.
 - **[Supermemory](https://supermemory.ai)** so the agents remember each person's product, chosen formats, past scripts and preferences.
 - **[Firecrawl](https://firecrawl.dev)** to read product pages.
@@ -75,7 +76,7 @@ On a fresh clone, `npm run dev` creates a Convex deployment and writes its URL t
 | Name | Needed for |
 | --- | --- |
 | `TREG_TOKEN` | TikTok data and videos |
-| `OPENAI_API_KEY` | The agents. Or set `MODEL` and `SMALL_MODEL`, and add that provider's key |
+| `SERV_API_KEY` | The agents, through OpenServ |
 | `SUPERMEMORY_API_KEY` | Memory. Without it the agents work, but forget |
 | `ASSEMBLYAI_API_KEY` | Voice input |
 | `FIRECRAWL_API_KEY` | Optional. Without it, a rate-limited free tier reads product pages |

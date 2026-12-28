@@ -8,7 +8,13 @@ import { writer } from "./agents";
 const script = z.object({
   title: z.string().describe("Two to six words"),
   hook: z.string().describe("The opening line, as spoken"),
-  shots: z.array(z.object({ seconds: z.number(), show: z.string(), say: z.string() })),
+  shots: z.array(
+    z.object({
+      seconds: z.number().describe("How long this shot lasts, from 2 to 10. Not its start time"),
+      show: z.string(),
+      say: z.string(),
+    }),
+  ),
   caption: z.string(),
   videoPrompt: z.string(),
 });
