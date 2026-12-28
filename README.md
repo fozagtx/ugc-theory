@@ -69,8 +69,6 @@ Save one video with its bookmark, or a whole search with "Save all". The Library
 - **[AssemblyAI](https://assemblyai.com)** for voice input.
 - **Next.js** for the pages, exported as plain files.
 
-The design comes from [Loaf](https://github.com/fozagtx/Loaf).
-
 ## Run it
 
 Requires Node.js 22.13 or later.

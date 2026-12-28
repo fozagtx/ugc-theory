@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* The look comes from Loaf (github.com/fozagtx/Loaf, MIT). */
 @theme inline {
   --font-sans: var(--font-inter);
   --font-display: var(--font-funnel);
