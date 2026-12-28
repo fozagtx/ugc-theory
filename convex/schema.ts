@@ -58,7 +58,17 @@ export default defineSchema({
     queries: v.array(v.string()),
     videosSeen: v.number(),
     breakouts: v.array(v.object(measuredFields)),
-  }).index("by_niche", ["niche"]),
+    /** Set when the videos came from this visitor's library, which nobody else may see. */
+    visitorId: v.optional(v.string()),
+  }).index("by_visitor_and_niche", ["visitorId", "niche"]),
+
+  // Each visitor's library.
+  saves: defineTable({
+    visitorId: v.string(),
+    niche: v.string(),
+    postId: v.string(),
+    video: v.object(measuredFields),
+  }).index("by_visitor_and_post", ["visitorId", "postId"]),
 
   // What stays true of a video, kept once for every search it turns up in.
   posts: defineTable({

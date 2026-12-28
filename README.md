@@ -54,6 +54,8 @@ Ask in a chat, in plain words. The answer comes back as videos you can watch, fo
 
 Searches are kept in Convex for a day and shared, so asking for the same niche again is instant and free. "Check again" searches afresh. Browse shows real breakouts for six niches, measured the same way and refreshed every Monday. Change them in `convex/niches.ts`.
 
+Save one video with its bookmark, or a whole search with "Save all". The Library groups them by niche, and the agents can open it too: ask for "my saved skincare videos".
+
 ## Built with
 
 - **[treg](https://treg.to)** for TikTok search, creators' posts, transcripts and video generation, through one token.

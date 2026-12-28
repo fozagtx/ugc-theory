@@ -11,7 +11,7 @@ export const fresh = internalQuery({
   handler: async (ctx, { niche }) => {
     const latest = await ctx.db
       .query("searches")
-      .withIndex("by_niche", (q) => q.eq("niche", niche))
+      .withIndex("by_visitor_and_niche", (q) => q.eq("visitorId", undefined).eq("niche", niche))
       .order("desc")
       .first();
     return latest && Date.now() - latest._creationTime < FRESH_FOR_MS ? latest : null;
@@ -26,6 +26,7 @@ export const save = internalMutation({
     queries: v.array(v.string()),
     videosSeen: v.number(),
     breakouts: v.array(v.object(measuredFields)),
+    visitorId: v.optional(v.string()),
   },
   handler: (ctx, search) => ctx.db.insert("searches", search),
 });

@@ -12,6 +12,7 @@ import type * as agents from "../agents.js";
 import type * as chats from "../chats.js";
 import type * as crons from "../crons.js";
 import type * as http from "../http.js";
+import type * as library from "../library.js";
 import type * as limits from "../limits.js";
 import type * as niches from "../niches.js";
 import type * as posts from "../posts.js";
@@ -29,6 +30,7 @@ declare const fullApi: ApiFromModules<{
   chats: typeof chats;
   crons: typeof crons;
   http: typeof http;
+  library: typeof library;
   limits: typeof limits;
   niches: typeof niches;
   posts: typeof posts;

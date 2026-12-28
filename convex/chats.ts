@@ -68,7 +68,9 @@ export const view = query({
           ...message,
           search: search
             ? {
+                id: search._id,
                 niche: search.niche,
+                isSaved: Boolean(search.visitorId),
                 checkedAt: search._creationTime,
                 videosSeen: search.videosSeen,
                 breakouts: await withDetails(ctx, search.breakouts),

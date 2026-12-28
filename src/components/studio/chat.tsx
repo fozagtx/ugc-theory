@@ -11,6 +11,7 @@ import { useVisitorId } from "@/lib/visitor";
 import { api } from "../../../convex/_generated/api";
 import { Composer } from "./composer";
 import { useGallery } from "./gallery";
+import { SaveAllButton } from "./save-button";
 import { ScriptCard } from "./script-card";
 import { useRun } from "./use-run";
 import { VideoCard } from "./video-card";
@@ -119,6 +120,11 @@ type ReplyProps = { message: Message; canAct: boolean; onAsk: (text: string) => 
 function Reply({ message, canAct, onAsk }: ReplyProps) {
   const openGallery = useGallery();
   const { search, formats, scripts, steps = [], status } = message;
+  const videos = (search?.breakouts ?? []).map((video) => ({
+    ...video,
+    niche: search!.niche,
+    searchId: search!.id,
+  }));
 
   return (
     <div className="grid min-w-0 gap-5">
@@ -155,21 +161,28 @@ function Reply({ message, canAct, onAsk }: ReplyProps) {
       {search && (
         <section aria-label={`Breakouts for ${search.niche}`}>
           <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4">
-            {search.breakouts.map((video, index) => (
+            {videos.map((video, index) => (
               <li key={video.postId}>
-                <VideoCard video={video} onOpen={() => openGallery(search.breakouts, index)} />
+                <VideoCard video={video} onOpen={() => openGallery(videos, index)} />
               </li>
             ))}
           </ul>
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Button variant="neutral" disabled={!canAct} onClick={() => void onAsk(`Check again for ${search.niche}`)}>
-              <RefreshCw aria-hidden="true" /> Check again
-            </Button>
+            {!search.isSaved && (
+              <>
+                <SaveAllButton videos={videos} />
+                <Button variant="neutral" disabled={!canAct} onClick={() => void onAsk(`Check again for ${search.niche}`)}>
+                  <RefreshCw aria-hidden="true" /> Check again
+                </Button>
+              </>
+            )}
             <Button disabled={!canAct} onClick={() => void onAsk("What formats do these videos use?")}>
               Find the formats
             </Button>
             <p className="text-sm text-muted">
-              Picked from {search.videosSeen} videos, checked {ago(search.checkedAt)}
+              {search.isSaved
+                ? "From your library"
+                : `Picked from ${search.videosSeen} videos, checked ${ago(search.checkedAt)}`}
             </p>
           </div>
         </section>

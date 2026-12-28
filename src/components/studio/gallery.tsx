@@ -6,6 +6,7 @@ import { MultipleBars } from "@/components/landing/multiple-bars";
 import { TikTokPlayer } from "@/components/tiktok-player";
 import { buttonVariants } from "@/components/ui/button";
 import { count } from "@/lib/format";
+import { SaveButton } from "./save-button";
 import type { Video } from "./video-card";
 
 type Open = (videos: Video[], index: number) => void;
@@ -80,11 +81,14 @@ function Gallery({ videos, first, onClose }: { videos: Video[]; first: number; o
               )}
             </div>
             <MultipleBars usual={video.usualPlays} plays={video.plays} />
-            <a href={video.url} target="_blank" rel="noreferrer" className="flex min-h-11 items-center gap-1.5 text-[15px]">
-              <span className="font-medium underline underline-offset-4">@{video.username}</span>
-              <span className="text-muted">{count(video.followers)} followers</span>
-              <ExternalLink className="ml-auto size-4" aria-label="Open on TikTok" />
-            </a>
+            <div className="flex items-center justify-between gap-3">
+              <a href={video.url} target="_blank" rel="noreferrer" className="flex min-h-11 min-w-0 items-center gap-1.5 text-[15px]">
+                <span className="truncate font-medium underline underline-offset-4">@{video.username}</span>
+                <span className="shrink-0 text-muted">{count(video.followers)} followers</span>
+                <ExternalLink className="size-4 shrink-0" aria-label="Open on TikTok" />
+              </a>
+              <SaveButton video={video} className="shrink-0 border border-outline" />
+            </div>
           </li>
         ))}
       </ul>

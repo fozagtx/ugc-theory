@@ -9,6 +9,7 @@ import { ago } from "@/lib/format";
 import { useVisitorId } from "@/lib/visitor";
 import { api } from "../../../convex/_generated/api";
 import { useGallery } from "./gallery";
+import { SaveAllButton } from "./save-button";
 import { useRun } from "./use-run";
 import { VideoCard } from "./video-card";
 
@@ -22,7 +23,9 @@ export function Browse() {
   const [chosen, setChosen] = useState<string | null>(null);
 
   const shown = niches?.filter(({ name }) => !chosen || name === chosen) ?? [];
-  const videos = shown.flatMap(({ breakouts }) => breakouts).sort((a, b) => b.multiple - a.multiple);
+  const videos = shown
+    .flatMap(({ breakouts }) => breakouts.map((video) => ({ ...video, searchId: null })))
+    .sort((a, b) => b.multiple - a.multiple);
 
   async function ask() {
     if (!visitorId || !chosen) return;
@@ -45,9 +48,12 @@ export function Browse() {
           {videos.length > 0 && `${videos.length} videos, checked ${ago(Math.min(...videos.map((video) => video._creationTime)))}`}
         </p>
         {chosen && (
-          <Button disabled={busy} onClick={() => void ask()}>
-            Ask about {chosen.toLowerCase()}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <SaveAllButton videos={videos} />
+            <Button disabled={busy} onClick={() => void ask()}>
+              Ask about {chosen.toLowerCase()}
+            </Button>
+          </div>
         )}
       </div>
       <Problem>{problem}</Problem>

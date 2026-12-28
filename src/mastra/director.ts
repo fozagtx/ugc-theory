@@ -35,6 +35,7 @@ const INSTRUCTIONS = `You run a studio that finds breakout UGC formats on TikTok
 
 Choosing what to do:
 - Asked for videos, breakouts, ideas or what is working in a niche: call findBreakouts.
+- Asked about videos they saved, or their library: call openLibrary with the niche. It shows those videos, and findFormats then works on them.
 - Asked to check again, refresh or look for new ones: call findBreakouts with checkAgain true and the same niche as before.
 - Asked what the videos have in common, why they work, or for formats: call findFormats. If nothing has been found yet, call findBreakouts first.
 - Asked for a script, or to use a format: call writeScript with that format's ID. If there are no formats yet, call findFormats first. For changes to a script, call writeScript again with the change.
@@ -132,6 +133,28 @@ export function createDirector({ ctx, chatId, messageId, known }: Options) {
         videosSeen: search.videosSeen,
         breakouts: search.breakouts.map(inWords),
       };
+    },
+  });
+
+  const openLibrary = createTool({
+    id: "open-library",
+    description: "Show the breakout videos this person saved for one niche. The page shows them as cards.",
+    inputSchema: z.object({ niche: z.string().min(1).max(300) }),
+    execute: async (input) => {
+      const niche = input.niche.trim().toLowerCase();
+      const { niches, breakouts } = await ctx.runQuery(internal.library.forNiche, {
+        visitorId: known.visitorId,
+        niche,
+      });
+      if (!breakouts.length) {
+        return { found: 0, savedNiches: niches, note: "Nothing is saved under that exact niche. If savedNiches has a close match, call this again with it." };
+      }
+      await step("Opening your library");
+      const result = { niche, queries: [], videosSeen: breakouts.length, breakouts, visitorId: known.visitorId };
+      const _id = await ctx.runMutation(internal.searches.save, result);
+      known.search = { ...result, _id, _creationTime: Date.now() };
+      await ctx.runMutation(internal.chats.showSearch, { messageId, searchId: _id });
+      return { found: breakouts.length, breakouts: breakouts.map(inWords) };
     },
   });
 
@@ -236,7 +259,7 @@ export function createDirector({ ctx, chatId, messageId, known }: Options) {
     name: "Director",
     model: MODEL,
     instructions: INSTRUCTIONS,
-    tools: { findBreakouts, readBreakouts, findFormats, writeScript, readProductPage },
+    tools: { findBreakouts, openLibrary, readBreakouts, findFormats, writeScript, readProductPage },
   });
 }
 

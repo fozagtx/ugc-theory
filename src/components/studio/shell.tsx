@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "convex/react";
-import { Menu, SquarePen, TrendingUp, X } from "lucide-react";
+import { Bookmark, Menu, SquarePen, TrendingUp, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense, useState } from "react";
@@ -63,6 +63,9 @@ function Sidebar() {
       </Link>
       <Link href="/browse" aria-current={pathname.startsWith("/browse") ? "page" : undefined} className={ITEM}>
         <TrendingUp className="size-4" aria-hidden="true" /> Browse
+      </Link>
+      <Link href="/library" aria-current={pathname.startsWith("/library") ? "page" : undefined} className={ITEM}>
+        <Bookmark className="size-4" aria-hidden="true" /> Library
       </Link>
       {chats && chats.length > 0 && (
         <>
